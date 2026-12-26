@@ -63,6 +63,8 @@ Options:
 - `[xmltv]`: XMLTV 命名行为
 - `[manage]`: 管理端点开启控制
 
+适配 zte-iptv-msd：设置 `[app].msd_base`（如 `http://192.168.2.254:4022`）后，`/playlist` 的直播与回看地址将指向外部 `zte-iptv-msd` 的 `/rtp/`、`/rtsp/` 接口（并附带 `fcc` 参数），EPG 与 logo 仍由 `iptv-rs` 提供；留空则保持内置代理行为。
+
 热重载支持：在 Unix/Linux 系统上向进程发送 `SIGHUP`（或请求 `POST /manage/reload`），即可在不中断当前活跃 UDP/RTSP 播放流的情况下重新加载配置文件并刷新缓存（修改 `bind`、`bind_interface` 或 `workers` 等监听参数时需重启进程）。
 
 ## 接口端点

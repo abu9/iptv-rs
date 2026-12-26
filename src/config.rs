@@ -34,6 +34,7 @@ pub(crate) struct AppConfig {
     pub(crate) max_streams: usize,
     pub(crate) address: Option<String>,
     pub(crate) interface: Option<String>,
+    pub(crate) msd_base: Option<String>,
     pub(crate) rtsp_proxy: bool,
     pub(crate) udp_proxy: bool,
 }
@@ -52,6 +53,7 @@ impl Default for AppConfig {
             max_streams: DEFAULT_MAX_STREAMS,
             address: None,
             interface: None,
+            msd_base: None,
             rtsp_proxy: false,
             udp_proxy: false,
         }
@@ -392,12 +394,17 @@ mod tests {
                 bind = "[::]:7088"
                 bind_interface = "br-lan"
                 workers = 2
+                msd_base = "http://192.168.2.254:4022"
                 udp_proxy = true
             "#,
         )
         .expect("listener fields should parse");
         assert_eq!(parsed.app.bind_interface.as_deref(), Some("br-lan"));
         assert_eq!(parsed.app.workers, Some(2));
+        assert_eq!(
+            parsed.app.msd_base.as_deref(),
+            Some("http://192.168.2.254:4022")
+        );
         assert_eq!(parsed.app.eds_url, DEFAULT_EDS_URL);
         assert_eq!(parsed.app.max_streams, DEFAULT_MAX_STREAMS);
         assert!(parsed.app.udp_proxy);
@@ -464,6 +471,7 @@ mod tests {
                     main:bind_interface) eval "$var='br-lan'" ;;
                     main:workers) eval "$var='2'" ;;
                     main:interface) eval "$var='pppoe-iptv'" ;;
+                    main:msd_base) eval "$var='http://192.168.2.254:4022/'" ;;
                     main:alias_mode) eval "$var='first_match'" ;;
                     main:default_group) eval "$var='未分组'" ;;
                     main:fcc_max_redirects) eval "$var='5'" ;;
@@ -529,6 +537,10 @@ mod tests {
             toml::from_str(&rendered).expect("OpenWrt generated TOML must match Config schema");
         assert_eq!(parsed.app.bind_interface.as_deref(), Some("br-lan"));
         assert_eq!(parsed.app.workers, Some(2));
+        assert_eq!(
+            parsed.app.msd_base.as_deref(),
+            Some("http://192.168.2.254:4022/")
+        );
         assert_eq!(parsed.app.eds_url, DEFAULT_EDS_URL);
         assert_eq!(parsed.app.max_streams, DEFAULT_MAX_STREAMS);
         assert!(parsed.app.udp_proxy);

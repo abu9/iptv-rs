@@ -176,6 +176,7 @@ pub(crate) fn build_effective_args(args: &Args, config: &Config) -> Result<Effec
         app.bind_interface.clone(),
     ));
     let interface = normalize_opt(merge_opt(args.interface.clone(), app.interface.clone()));
+    let msd_base = normalize_opt(app.msd_base.clone()).map(|s| s.trim_end_matches('/').to_string());
 
     Ok(EffectiveArgs {
         upstream,
@@ -185,6 +186,7 @@ pub(crate) fn build_effective_args(args: &Args, config: &Config) -> Result<Effec
         workers,
         max_streams,
         interface,
+        msd_base,
         udp_proxy,
         rtsp_proxy,
         fcc_enabled: config.fcc.enabled,
@@ -265,6 +267,22 @@ fn rewrite_rtsp_url(raw: &str, rtsp_proxy: bool, scheme: &str, host: &str) -> St
     raw.to_string()
 }
 
+fn rewrite_msd_rtsp_url(raw: &str, base: &str) -> String {
+    if let Some(rest) = raw.strip_prefix("rtsp://") {
+        format!("{base}/rtsp/{rest}")
+    } else {
+        raw.to_string()
+    }
+}
+
+fn msd_multicast_addr(raw: &str) -> &str {
+    raw.strip_prefix("igmp://")
+        .or_else(|| raw.strip_prefix("rtp://"))
+        .or_else(|| raw.strip_prefix("udp://"))
+        .unwrap_or(raw)
+        .trim_start_matches('@')
+}
+
 pub(crate) struct ClientEntryContext {
     pub(crate) scheme: String,
     pub(crate) host: String,
@@ -297,17 +315,9 @@ impl ClientEntryContext {
     }
 
     pub(crate) fn cache_key(&self, args: &EffectiveArgs, limit: Option<Option<usize>>) -> String {
+        let msd_base = args.msd_base.as_deref().unwrap_or("");
         match limit {
             None => format!(
-                "{}|{}|{}|{}|{}|{}",
-                self.scheme,
-                self.host,
-                self.is_kodi,
-                args.udp_proxy,
-                args.rtsp_proxy,
-                args.fcc_enabled
-            ),
-            Some(limit) => format!(
                 "{}|{}|{}|{}|{}|{}|{}",
                 self.scheme,
                 self.host,
@@ -315,6 +325,17 @@ impl ClientEntryContext {
                 args.udp_proxy,
                 args.rtsp_proxy,
                 args.fcc_enabled,
+                msd_base
+            ),
+            Some(limit) => format!(
+                "{}|{}|{}|{}|{}|{}|{}|{}",
+                self.scheme,
+                self.host,
+                self.is_kodi,
+                args.udp_proxy,
+                args.rtsp_proxy,
+                args.fcc_enabled,
+                msd_base,
                 limit.unwrap_or(usize::MAX)
             ),
         }
@@ -356,9 +377,28 @@ pub(crate) fn build_local_entries(
     start_index: usize,
 ) -> Vec<ChannelEntry> {
     let mut entries = Vec::with_capacity(channels.len());
+    let msd_base = args.msd_base.as_deref();
     for (index, c) in (start_index..).zip(channels.iter()) {
-        let rtsp_url = rewrite_rtsp_url(&c.rtsp, args.rtsp_proxy, scheme, host);
-        let url = if args.udp_proxy {
+        let rtsp_url = match msd_base {
+            Some(base) => rewrite_msd_rtsp_url(&c.rtsp, base),
+            None => rewrite_rtsp_url(&c.rtsp, args.rtsp_proxy, scheme, host),
+        };
+        let url = if let Some(base) = msd_base {
+            if let Some(raw_igmp) = c.igmp.as_deref() {
+                let mut native = format!("{base}/rtp/{}", msd_multicast_addr(raw_igmp));
+                if let Some(fcc) = c.fcc_server.as_deref()
+                    && !native.contains("fcc=")
+                {
+                    let sep = if native.contains('?') { '&' } else { '?' };
+                    native.push(sep);
+                    native.push_str("fcc=");
+                    native.push_str(fcc);
+                }
+                native
+            } else {
+                rtsp_url
+            }
+        } else if args.udp_proxy {
             if let Some(raw_igmp) = c.igmp.as_deref() {
                 let mut proxied = if let Some(rest) = raw_igmp.strip_prefix("igmp://") {
                     format!("{scheme}://{host}/udp/{rest}")
@@ -383,7 +423,10 @@ pub(crate) fn build_local_entries(
 
         let (catchup, catchup_source, catchup_attr) =
             if let Some(raw_ts) = c.time_shift_url.as_ref() {
-                let ts_url = rewrite_rtsp_url(raw_ts, args.rtsp_proxy, scheme, host);
+                let ts_url = match msd_base {
+                    Some(base) => rewrite_msd_rtsp_url(raw_ts, base),
+                    None => rewrite_rtsp_url(raw_ts, args.rtsp_proxy, scheme, host),
+                };
                 let source = format!("{ts_url}&playseek={playseek}");
                 let attr = format!(r#" catchup="default" catchup-source="{source}" "#);
                 ("default".to_string(), source, attr)

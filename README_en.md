@@ -63,6 +63,8 @@ Key sections:
 - `[xmltv]`: XMLTV naming behavior
 - `[manage]`: management endpoint enablement
 
+zte-iptv-msd integration: when `[app].msd_base` is set (for example `http://192.168.2.254:4022`), `/playlist` live and catchup URLs point to the external `zte-iptv-msd` `/rtp/` and `/rtsp/` endpoints (with `fcc` appended when available), while EPG and logo remain served by `iptv-rs`; leave it empty to keep the built-in proxies.
+
 Hot reload: on Unix/Linux, sending `SIGHUP` (or calling `POST /manage/reload`) reloads the configuration file and clears caches hitlessly without dropping active UDP/RTSP streams (changing listener parameters `bind`, `bind_interface`, or `workers` requires a full process restart).
 
 ## Endpoints

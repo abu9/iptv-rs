@@ -92,6 +92,11 @@ return L.view.extend({
 		o = s.option(form.Value, 'interface', _('IPTV interface'));
 		o.placeholder = 'pppoe-iptv';
 
+		o = s.option(form.Value, 'msd_base', _('Native msd base'));
+		o.placeholder = 'http://192.168.2.254:4022';
+		o.rmempty = true;
+		o.description = _('Generate playlist stream and catchup URLs for an external zte-iptv-msd (uses /rtp/ and /rtsp/). Leave empty to use the built-in proxies.');
+
 		o = s.option(form.Value, 'address', _('Local address or interface'));
 
 		o = s.option(form.Flag, 'udp_proxy', _('UDP proxy'));

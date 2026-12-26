@@ -231,6 +231,27 @@ fn build_local_entries_rewrites_per_host_and_protected_stream_urls_receive_token
         "http://192.168.1.1:7088/udp/239.77.0.1:5146?fcc=10.0.0.2:8027"
     );
 
+    let mut msd_cfg = configured_app();
+    msd_cfg.app.msd_base = Some("http://192.168.2.254:4022/".to_string());
+    let msd_args = build_effective_args(&cli_args(), &msd_cfg).unwrap();
+    let msd = build_local_entries(
+        std::slice::from_ref(&raw_channel),
+        &msd_args,
+        "http",
+        "192.168.1.1:7088",
+        "seek",
+        0,
+    );
+    assert_eq!(
+        msd[0].url,
+        "http://192.168.2.254:4022/rtp/239.77.0.1:5146?fcc=10.0.0.2:8027"
+    );
+    assert_eq!(
+        msd[0].catchup_source,
+        "http://192.168.2.254:4022/rtsp/10.0.0.2:554/replay?utc=1&playseek=seek"
+    );
+    assert_eq!(msd[0].tvg_logo, "http://192.168.1.1:7088/logo/1.png");
+
     let mut entries_v6 =
         build_local_entries(&[raw_channel], &args, "http", "[fd00::1]:7088", "seek", 0);
     assert_eq!(

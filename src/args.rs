@@ -64,6 +64,7 @@ pub(crate) struct EffectiveArgs {
     pub(crate) workers: Option<usize>,
     pub(crate) max_streams: usize,
     pub(crate) interface: Option<String>,
+    pub(crate) msd_base: Option<String>,
     pub(crate) udp_proxy: bool,
     pub(crate) rtsp_proxy: bool,
     pub(crate) fcc_enabled: bool,
