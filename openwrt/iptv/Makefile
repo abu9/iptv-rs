@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=iptv
-PKG_VERSION:=0.4.1
+PKG_VERSION:=0.4.1.1
 PKG_RELEASE:=1
 
 ifneq ($(strip $(IPTV_LOCAL_BIN)),)
@@ -9,14 +9,15 @@ ifneq ($(strip $(IPTV_LOCAL_BIN)),)
   PKG_SOURCE_URL:=
   PKG_HASH:=skip
 else
-  PKG_SOURCE_URL:=https://github.com/bigtan/iptv-rs/releases/download/v$(PKG_VERSION)
+  # SHA256 values are from this fork's v0.4.1.1 musl release assets.
+  PKG_SOURCE_URL:=https://github.com/abu9/iptv-rs/releases/download/v$(PKG_VERSION)
 
   ifeq ($(ARCH),aarch64)
     PKG_SOURCE:=iptv-rs-aarch64-unknown-linux-musl.zip
-    PKG_HASH:=3ce7dd97e0899176cdea1dd7b3489d77921e0c30039f7a0cd85359f5661e7f5b
+    PKG_HASH:=463c715fb497059e4361a3d85f87008e95db648cb904bcc6a897b38bf18578d3
   else ifeq ($(ARCH),x86_64)
     PKG_SOURCE:=iptv-rs-x86_64-unknown-linux-musl.zip
-    PKG_HASH:=5046703a698df8e0b44dffabba33e139c215fd5470cb4724fa3882be717f549b
+    PKG_HASH:=cc9ea513d21238d1e83ab0b078bdae4623f109f9b2b8fb4175c095e3bf4c8799
   else
     PKG_SOURCE:=unsupported-$(ARCH).zip
     PKG_HASH:=skip
@@ -35,7 +36,7 @@ define Package/iptv
   SECTION:=net
   CATEGORY:=Network
   TITLE:=Rust IPTV proxy with RTSP replay and multicast proxy support
-  URL:=https://github.com/bigtan/iptv-rs
+  URL:=https://github.com/abu9/iptv-rs
 endef
 
 define Package/iptv/description
