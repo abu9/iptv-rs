@@ -10,6 +10,8 @@ ifneq ($(strip $(IPTV_LOCAL_BIN)),)
   PKG_HASH:=skip
 else
   # Release assets and PKG_HASH values must come from this fork's matching v$(PKG_VERSION) release.
+  # TODO before merging: refresh the hashes below after publishing the first fork release;
+  # the current values still identify the upstream repository's v0.4.1 archives.
   PKG_SOURCE_URL:=https://github.com/abu9/iptv-rs/releases/download/v$(PKG_VERSION)
 
   ifeq ($(ARCH),aarch64)
