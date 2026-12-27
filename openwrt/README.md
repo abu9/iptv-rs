@@ -74,8 +74,6 @@ make package/iptv/compile package/luci-app-iptv/compile \
 GitHub Actions firmware builds
 ------------------------------
 
-The firmware workflow is triggered manually with `workflow_dispatch`. Version tags matching `v*` are reserved for the repository's binary Release workflow and do not start an ImageBuilder firmware build.
-
 The `OpenWrt Snapshot` workflow builds `iptv-rs` directly from the current
 repository (sharing the Rust build cache), packages `iptv` and `luci-app-iptv`
 with the official OpenWrt SDK, and assembles firmware with the official OpenWrt
