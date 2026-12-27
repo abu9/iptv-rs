@@ -1,8 +1,9 @@
 name: OpenWrt Snapshot
 
-# Firmware ImageBuilder builds are intentionally manual. Version tags v*
-# are reserved for the binary Release workflow and must not start a second build.
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       openwrt_version:
@@ -158,6 +159,7 @@ jobs:
                 -x 8 -s 8 -k 1M -j 2 --max-tries=5 --retry-wait=3 \
                 --auto-file-renaming=false --allow-overwrite=true \
                 -i -
+
           else
             echo "Using cached SDK (${SDK_FILE}) and ImageBuilder (${IB_FILE})"
           fi
