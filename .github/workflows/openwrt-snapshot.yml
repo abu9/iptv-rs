@@ -1,9 +1,8 @@
 name: OpenWrt Snapshot
 
+# Firmware ImageBuilder builds are intentionally manual. Version tags v*
+# are reserved for the binary Release workflow and must not start a second build.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       openwrt_version:
