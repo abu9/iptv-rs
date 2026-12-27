@@ -9,7 +9,8 @@ ifneq ($(strip $(IPTV_LOCAL_BIN)),)
   PKG_SOURCE_URL:=
   PKG_HASH:=skip
 else
-  PKG_SOURCE_URL:=https://github.com/bigtan/iptv-rs/releases/download/v$(PKG_VERSION)
+  # Release assets and PKG_HASH values must come from this fork's matching v$(PKG_VERSION) release.
+  PKG_SOURCE_URL:=https://github.com/abu9/iptv-rs/releases/download/v$(PKG_VERSION)
 
   ifeq ($(ARCH),aarch64)
     PKG_SOURCE:=iptv-rs-aarch64-unknown-linux-musl.zip
@@ -35,7 +36,7 @@ define Package/iptv
   SECTION:=net
   CATEGORY:=Network
   TITLE:=Rust IPTV proxy with RTSP replay and multicast proxy support
-  URL:=https://github.com/bigtan/iptv-rs
+  URL:=https://github.com/abu9/iptv-rs
 endef
 
 define Package/iptv/description
