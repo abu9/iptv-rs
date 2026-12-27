@@ -54,8 +54,10 @@ make package/iptv/compile package/luci-app-iptv/compile
 ```
 
 By default, `iptv/Makefile` downloads immutable prebuilt musl release assets
-from this repository's GitHub Releases (`aarch64` and `x86_64`). The release
-must contain the matching `v$(PKG_VERSION)` tag and assets named
+from this fork's GitHub Releases (`aarch64` and `x86_64`). This fork uses the
+package version `0.4.1.1` (tag `v0.4.1.1`) to distinguish its release from the
+upstream project's `v0.4.1`. The release must contain the matching
+`v$(PKG_VERSION)` tag and assets named
 `iptv-rs-aarch64-unknown-linux-musl.zip` and
 `iptv-rs-x86_64-unknown-linux-musl.zip`. Whenever a release is updated, refresh
 the corresponding `PKG_HASH` values from the actual uploaded archives; do not
